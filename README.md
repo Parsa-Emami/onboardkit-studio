@@ -1,6 +1,13 @@
 # OnboardKit Studio
 
-[Open the studio](https://parsa-emami.github.io/onboardkit-studio/) · [Client update reader](https://parsa-emami.github.io/onboardkit-studio/client.html)
+## Start here
+
+| Who | Open | What it does |
+| --- | --- | --- |
+| **Workspace owner / مدیر استودیو** | [Open the Studio](https://parsa-emami.github.io/onboardkit-studio/) | Manage workspaces, documents and updates in your browser. This GitHub Pages copy is public and has no sign-in. |
+| **Client / مشتری** | [Open a client update](https://parsa-emami.github.io/onboardkit-studio/client.html) | Open an encrypted `.okit` attachment with the matching unlock key sent separately. No account required. |
+
+[Access and private hosting guide](docs/ACCESS.md) · [How to send an update](#studio--client-in-one-pass)
 
 A local-first onboarding Studio for freelancers and small teams. Keep a separate workspace per client or project, turn the same details into six editable drafts, and prepare an update without putting client data on your public site.
 
