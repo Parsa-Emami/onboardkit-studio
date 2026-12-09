@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A private, local-first client onboarding kit for freelancers and small studios. Build your contract draft, intake, invoice worksheet and client portal.">
+<meta name="theme-color" content="#111121">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>OnboardKit Studio — A better first impression</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<header class="top">
+  <div class="shell top-inner"><a class="brand" href="./"><span class="logo" aria-hidden="true">✦</span><span>OnboardKit <b>Studio</b></span></a><div class="top-actions"><span class="local"><i></i><span id="storage">Local workspace</span></span><button class="icon-btn" id="theme" type="button" aria-label="Switch to light theme">☀</button><button class="btn secondary small" id="settings" type="button">Workspace data</button></div></div>
+</header>
+<main class="shell" id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy"><p class="eyebrow"><span></span> THE CLIENT ONBOARDING WORKSPACE</p><h1 id="hero-title">Make the first<br>step <em>count.</em></h1><p>Gather the brief, prepare the paperwork, and give your client one clear next step. All from a single workspace.</p><div class="hero-buttons"><button type="button" class="btn primary" data-go="details">Edit project <span aria-hidden="true">↗</span></button><button type="button" class="btn secondary" data-go="portal">Preview portal <span aria-hidden="true">→</span></button></div></div>
+    <div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><div class="art-card back"></div><div class="art-card front"><div class="art-top"><span>✦</span><i></i></div><div class="art-line"></div><div class="art-line shorter"></div><div class="art-item"><span>✓</span><b></b></div><div class="art-item"><span>✓</span><b></b></div><div class="art-item"><span>○</span><b></b></div></div><div class="art-badge"><i></i> READY FOR KICKOFF</div></div>
+  </section>
+  <div class="workspace-heading"><div><p class="kicker">01 / PROJECT WORKSPACE</p><h2>Client onboarding</h2></div><span id="project-badge" class="pill">Example workspace</span></div>
+  <nav class="tabs" role="tablist" aria-label="Workspace views">
+    <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-view="overview">Overview</button>
+    <button type="button" role="tab" id="tab-details" aria-controls="panel-details" aria-selected="false" tabindex="-1" data-view="details">Project details</button>
+    <button type="button" role="tab" id="tab-documents" aria-controls="panel-documents" aria-selected="false" tabindex="-1" data-view="documents">Documents</button>
+    <button type="button" role="tab" id="tab-portal" aria-controls="panel-portal" aria-selected="false" tabindex="-1" data-view="portal">Client portal</button>
+  </nav>
+  <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="bento">
+      <article class="card readiness"><p class="kicker">KICKOFF READINESS</p><h3 id="project-name">Fieldwork web refresh</h3><p id="client-name" class="muted">Fieldwork Coffee</p><div class="meter-label"><label for="progress">Checklist complete</label><strong id="percentage">33%</strong></div><progress value="2" max="6" id="progress">2 of 6</progress><p class="muted helper" id="count">2 of 6 complete</p></article>
+      <article class="card launch"><p class="kicker">THE HANDOFF</p><h3>One kit. Six ready-to-edit documents.</h3><p class="muted">The kit updates as you work. Download it together or review each document before sharing.</p><button class="btn primary" type="button" data-action="kit">Download full kit <span aria-hidden="true">↓</span></button></article>
+      <article class="card checklist"><div class="card-heading"><div><p class="kicker">YOUR LAUNCH PLAN</p><h3>Before the kickoff</h3></div></div><ul id="tasks" class="task-list"></ul></article>
+    </div>
+  </section>
+  <section id="panel-details" role="tabpanel" aria-labelledby="tab-details" hidden>
+    <article class="card"><p class="kicker">SHARED INPUTS</p><h3>Project details</h3><p class="muted">Edit once to update your documents. Don’t enter passwords or sensitive client data.</p><form id="form" class="form"></form></article>
+  </section>
+  <section id="panel-documents" role="tabpanel" aria-labelledby="tab-documents" hidden>
+    <div class="doc-heading"><div><h3>Document library</h3><p class="muted">Review every draft before sharing it.</p></div><button class="btn primary" type="button" data-action="kit">Download full kit ↓</button></div>
+    <div id="documents" class="documents"></div>
+  </section>
+  <section id="panel-portal" role="tabpanel" aria-labelledby="tab-portal" hidden>
+    <article class="card portal"><p class="kicker">CLIENT PREVIEW · NOT A HOSTED PRIVATE LINK</p><h3 id="portal-title">Project portal</h3><p class="muted" id="portal-byline"></p><div id="portal-content" class="portal-content"></div><div class="portal-actions"><button class="btn primary" type="button" data-action="portal">Download portal ↓</button><button class="btn secondary" type="button" id="print-portal">Print / PDF</button></div></article>
+  </section>
+  <noscript><p class="card">Enable JavaScript to edit or export your workspace. No server is required.</p></noscript>
+  <footer><span>✦ &nbsp; OnboardKit Studio</span><span>Local by design</span><a href="https://github.com/Parsa-Emami/onboardkit-studio">View source ↗</a></footer>
+</main>
+<dialog id="document-dialog" aria-labelledby="doc-title"><div class="dialog-head"><div><p class="kicker">DOCUMENT PREVIEW</p><h2 id="doc-title"></h2></div><form method="dialog"><button class="icon-btn" aria-label="Close document">×</button></form></div><pre id="doc-text"></pre><div class="dialog-actions"><button id="copy-doc" class="btn secondary" type="button">Copy</button><button id="download-doc" class="btn primary" type="button">Download Markdown ↓</button></div></dialog>
+<dialog id="data-dialog" aria-labelledby="data-title"><div class="dialog-head"><h2 id="data-title">Workspace data</h2><form method="dialog"><button class="icon-btn" aria-label="Close workspace data">×</button></form></div><p class="muted">Backups include private notes. Keep them somewhere safe. Importing or replacing a workspace overwrites the current data on this device.</p><div class="data-actions"><button id="backup" type="button" class="btn secondary">Export backup</button><label class="file-label" for="import-file">Choose backup file<input type="file" id="import-file" accept=".json,application/json"></label><button id="load-import" type="button" class="btn secondary" disabled>Replace with chosen backup</button></div><div class="dialog-actions"><button id="load-example" type="button" class="btn secondary">Load example</button><button id="clear" type="button" class="btn secondary danger">Clear workspace</button></div></dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="dialog-head"><h2 id="confirm-title">Replace this workspace?</h2></div><p class="muted" id="confirm-detail">The current fields and checklist will be replaced on this device.</p><form method="dialog" class="dialog-actions"><button value="cancel" class="btn secondary" autofocus>Cancel</button><button value="replace" class="btn primary">Confirm replacement</button></form></dialog>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
