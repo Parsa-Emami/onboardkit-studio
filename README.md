@@ -1,49 +1,44 @@
 # OnboardKit Studio
 
-[Open the live workspace](https://parsa-emami.github.io/onboardkit-studio/) · No account · No install
+[Open the studio](https://parsa-emami.github.io/onboardkit-studio/) · [Client update reader](https://parsa-emami.github.io/onboardkit-studio/client.html)
 
-A local-first onboarding workspace for freelancers and small studios. Enter the project details once, track what’s left before kickoff, and turn those details into six editable drafts.
+A local-first onboarding Studio for freelancers and small teams. Keep a separate workspace per client or project, turn the same details into six editable drafts, and prepare an update without putting client data on your public site.
 
-## Try it in a minute
+## Studio → client, in one pass
 
-1. Open the live demo. It starts with a fictional coffee studio project.
-2. Open **Project details** and edit the next step.
-3. Open **Client portal** to see the change. Download the portal Markdown or use **Print / PDF** so the client can read it outside the app.
-4. Open **Documents** to preview any draft, or use **Download full kit** to get all six in one Markdown file.
-5. In **Workspace data**, save a JSON backup or start with an empty workspace.
+1. Open **New workspace**, name the client and project, then fill in **Project**. Use the directory to switch workspaces and the overview to track kickoff.
+2. In **Documents**, search, filter, preview, copy, print or download a draft. The six modules are Client contract, Welcome document, Invoice, Client portal, Client questionnaire and Kickoff agenda.
+3. In **Client updates**, write a note and select **Review client view**. The preview shows the exact fields the attachment contains. Download the encrypted `.okit` file.
+4. Send the attachment and the stable **Client reader** address using your preferred channel. Send that revision’s unlock key **separately**. You can copy a message draft; nothing is sent automatically.
+5. If you sent it, select **Mark sent**. This is your manual record, not a delivery or read receipt. Each new revision is a separate file and key. The recipient does not need an account.
 
-| Document | Use |
-| --- | --- |
-| Client contract | Review scope, responsibilities and open commercial terms |
-| Welcome document | Set expectations for the first days of work |
-| Invoice | Prepare a printable draft with lines, dates, currency and total; does not issue an invoice or collect payment |
-| Client portal | Preview and export the project handoff; not a hosted private portal |
-| Client questionnaire | Ask about goals, constraints, decisions and materials |
-| Kickoff agenda | Run a 30-minute kickoff with named outcomes |
+The portal’s snapshot includes project name, client, studio, status, goal, scope, deliverables, timeline, next step and your update note. It excludes private notes, billing fields, contact and checklist. Review the included project fields before sharing; never assume a free-text field is safe to share.
 
-Treat documents as editable drafts. Contracts are not signed or legal advice. Review the whole kit before sharing; it includes commercial terms. Share the portal export rather than the JSON backup, which includes private studio notes.
+## Data boundaries
+
+- GitHub Pages hosts only the app and its static files. No client data, files, keys, backend credentials, accounts, tracking or uploads.
+- Your workspace directory is stored in this browser profile. Anybody with access to the profile or a script on the same origin can read it; avoid storing secrets and use a dedicated origin for real sensitive work. Backups are unencrypted and include private notes. **Do not send your backup to clients.**
+- One fresh AES-256-GCM key and 96-bit nonce are generated per encrypted handoff. The unlock key is not saved by the Studio; copy it before closing. The reader decrypts locally and does not persist the file, key or plaintext. Anyone with both can open the file; sender identity is not verified cryptographically, and sent files cannot be revoked.
+- No live sync, notifications, email delivery, authentication, e-signing or payment collection. Documents are drafts, not executed contracts or issued invoices.
+- The new directory imports single-workspace v1/v2 data on the same origin. It also imports older JSON backups. Importing a backup replaces the current directory after confirmation. There is no multi-device sync. The Studio supports up to 60 local workspaces and keeps the latest 100 handoffs per workspace.
 
 ## Run locally
 
-With Node.js 22+ and Python 3 installed:
+Requires Node 22+ and Python 3. There are no app dependencies or build steps.
 
     python3 -m http.server 8080
     npm test
 
-Open http://localhost:8080. No install step, bundler, external fonts or runtime dependencies. Do not open the HTML directly as a file; serve it over HTTP so browser modules load.
+Open `http://localhost:8080`. The reader requires a secure context (HTTPS or localhost). On GitHub, Pages serves the static files from the root of `main`. Keep project snapshots and backups out of the repository.
 
-## How it works
+### Architecture
 
-- `src/model.mjs`: versioned backup parser, sample workspace, checklist and Markdown generation.
-- `src/app.mjs`: browser UI, appearance, downloads and browser storage.
-- `styles.css`: responsive bento layout, keyboard focus, reduced motion and portal-only print layout.
-- `test/model.test.mjs`: backup validation, export boundaries and static asset checks.
-- GitHub Pages serves the static files from `main` at the repository root; `.nojekyll` disables Jekyll processing.
+- `src/model.mjs`: draft templates, checklist, legacy backup schema.
+- `src/book.mjs`: workspace directory, migration, scoped client snapshots, version history.
+- `src/handoff.mjs`: versioned encrypted files with explicit data limits and strict reader validation.
+- `src/app.mjs` and `src/reader.mjs`: separate entry points for workspace authoring and read-only client viewing.
+- `styles.css`: original themes, responsive grid, motion preferences, focused print layouts.
 
-The app doesn’t send project data to a server and has no analytics. Browser storage is not encrypted or synced. A lost or cleared browser profile can lose the workspace, and other pages on the same web origin can access web storage. Use a dedicated origin for real sensitive work, avoid entering secrets, and export backups when needed.
+References: [Vercel theme](https://21st.dev/@serafimcloud/themes/vercel) for neutral theme tokens; [Rolling List](https://21st.dev/@daiwiikharihar/components/rolling-list) for checklist motion; [Homarr](https://21st.dev/community/apps/homarr) for dashboard layout; [Papra](https://21st.dev/community/apps/papra) for document search; [Auralis](https://21st.dev/@amanshakya307/components/auralis) for the atmospheric hero, recreated here with lightweight CSS. No code, branding or assets were copied. The four original template types were inspired by [Manoj Pabbireddy’s onboarding reel](https://www.instagram.com/reel/DguCTuzCy3S/).
 
-## Inspiration & contributions
-
-An original implementation inspired by [Manoj Pabbireddy’s onboarding-kit reel](https://www.instagram.com/reel/DguCTuzCy3S/) and the layout language of [21st.dev](https://21st.dev/). The first four documents map to the reel (contract, welcome document, invoice, portal); the questionnaire and kickoff agenda are extras. The templates, artwork and UI code in this repository were written for this project; the original files are not included.
-
-A useful first contribution is a reproducible accessibility or browser issue. See [CONTRIBUTING.md](CONTRIBUTING.md). The [MIT license](LICENSE) applies to this repository.
+[Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

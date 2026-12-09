@@ -89,8 +89,12 @@ test('Pages entry is rooted in its repository subdirectory and assets exist',asy
   }
   await readFile(new URL('../.nojekyll',import.meta.url));
   assert.match(html,/connect-src 'none'/);
-  for(const name of ['overview','details','documents','portal']){
-    assert.ok(html.includes('aria-controls="panel-'+name+'"'));
-    assert.ok(html.includes('id="panel-'+name+'"'));
+  for(const name of ['overview','project','documents','updates']){
+    assert.ok(html.includes('data-view="'+name+'"'));
+    assert.ok(html.includes('id="view-'+name+'"'));
   }
+  const reader=await readFile(new URL('../client.html',import.meta.url),'utf8');
+  assert.match(reader,/\.\/src\/reader\.mjs\?v=2\.0\.0/);
+  assert.match(reader,/connect-src 'none'/);
+  await readFile(new URL('../src/reader.mjs',import.meta.url));
 });

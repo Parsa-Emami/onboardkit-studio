@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Client update — OnboardKit Studio</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=2.0.0">
+<script src="./src/reader.mjs?v=2.0.0" type="module"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to client update</a>
+<header class="bar"><div class="bar-inner"><a class="brand" href="./client.html"><span class="mark" aria-hidden="true">✦</span> OnboardKit<span class="brand-sub"> CLIENT</span></a><span class="privacy"><span></span> Opened on this device</span></div></header>
+<main id="main" class="reader-wrap">
+<section class="hero reader-hero"><div class="hero-art" aria-hidden="true"><i></i><b></b><span></span></div><div class="hero-content"><p class="overline">CLIENT HANDOFF</p><h1>In the loop.</h1><p>Open the update file from your studio to see what changed, what’s next, and when they need your input.</p></div></section>
+<section class="card padded" id="reader-form-area"><h2>Open a client update</h2><p class="muted">You’ll need both the attachment and the unlock key from your studio. Nothing is uploaded or saved by the reader.</p><form id="unlock-form"><label class="field"><span>Encrypted update file</span><input id="update-file" type="file" accept=".okit,application/json" required></label><label class="field"><span>Unlock key</span><input id="unlock" type="password" inputmode="text" spellcheck="false" autocomplete="off" minlength="43" maxlength="64" required></label><button class="primary" type="submit" id="open-update">Open update →</button><p class="warning" id="reader-error" role="alert" hidden></p></form></section>
+<section class="card padded" id="reader-result" hidden aria-label="Decrypted client update"><div id="reader-content"></div><div class="dialog-actions"><button class="quiet" id="clear-update">Close update</button><button class="primary" id="print-update">Print / PDF</button></div></section>
+<noscript><p class="warning">Enable JavaScript to decrypt an update on this device.</p></noscript>
+</main></body></html>

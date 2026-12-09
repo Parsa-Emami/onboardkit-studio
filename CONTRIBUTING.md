@@ -1,9 +1,8 @@
 # Contributing
 
-Start with the live demo and a fresh browser profile. Please use fictional data in issues, screenshots and fixtures. For bug reports, include the browser, the steps, and what you expected to see.
+Use fictional clients and keep backups, handoff attachments and keys out of the repository. Include test steps (and before/after screenshots for UI changes).
 
-Fork the repo, keep your change focused, run `npm test`, and include before/after screenshots for visual changes. Preserve exports, keyboard interactions and the no-network behavior. Avoid external assets or runtime dependencies unless there is a documented reason.
-
-Useful next contributions: browser automation for import/export, a second language, and additional printable layouts. Keep cloud sync and invoicing outside the first version.
-
-When releasing an asset update, bump the `v` query on the changed browser assets in `index.html` and the model import in `src/app.mjs`. Bump the entry module URL when any imported module changes so existing tabs don’t reuse its old module graph.
+- Run `npm test`. This checks template output, isolation, migration, parsing and encrypted handoffs.
+- Optional browser smoke: install Python Playwright and its Chromium, serve the repository, then run `python3 test/browser_smoke.py`. Override the server with `ONBOARDKIT_URL`; use a dedicated test origin. Set `DESIGN_SCREENSHOT_DIR` to capture desktop and mobile review images.
+- Bump browser asset query versions in both HTML entry points for each release. Preserve static relative paths.
+- Add no network vendor, runtime tracker, or data upload to the Pages build.
