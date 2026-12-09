@@ -15,10 +15,10 @@ A local-first onboarding workspace for freelancers and small studios. Enter the 
 | Document | Use |
 | --- | --- |
 | Client contract | Review scope, responsibilities and open commercial terms |
-| Client questionnaire | Ask about goals, constraints, decisions and materials |
-| Invoice worksheet | Prepare billing details; does not send an invoice or collect payment |
+| Welcome document | Set expectations for the first days of work |
+| Invoice | Prepare a printable draft with lines, dates, currency and total; does not issue an invoice or collect payment |
 | Client portal | Preview and export the project handoff; not a hosted private portal |
-| Welcome email | Draft the opening message; does not send email |
+| Client questionnaire | Ask about goals, constraints, decisions and materials |
 | Kickoff agenda | Run a 30-minute kickoff with named outcomes |
 
 Treat documents as editable drafts. Contracts are not signed or legal advice. Review the whole kit before sharing; it includes commercial terms. Share the portal export rather than the JSON backup, which includes private studio notes.
@@ -44,6 +44,6 @@ The app doesn’t send project data to a server and has no analytics. Browser st
 
 ## Inspiration & contributions
 
-An original implementation inspired by [Manoj Pabbireddy’s onboarding-kit reel](https://www.instagram.com/reel/DguCTuzCy3S/) and the layout language of [21st.dev](https://21st.dev/). The templates, artwork and UI code in this repository were written for this project; the original files are not included.
+An original implementation inspired by [Manoj Pabbireddy’s onboarding-kit reel](https://www.instagram.com/reel/DguCTuzCy3S/) and the layout language of [21st.dev](https://21st.dev/). The first four documents map to the reel (contract, welcome document, invoice, portal); the questionnaire and kickoff agenda are extras. The templates, artwork and UI code in this repository were written for this project; the original files are not included.
 
 A useful first contribution is a reproducible accessibility or browser issue. See [CONTRIBUTING.md](CONTRIBUTING.md). The [MIT license](LICENSE) applies to this repository.

@@ -1,4 +1,4 @@
-import {DOCS,FIELDS,TASKS,KEY,MAX_BACKUP,empty,sample,parseBackup,progress,documentText,exportKit,filename} from './model.mjs';
+import {DOCS,FIELDS,TASKS,INVOICE_FIELDS,KEY,MAX_BACKUP,empty,sample,parseBackup,progress,documentText,exportKit,filename} from './model.mjs';
 const $=id=>document.getElementById(id);
 const select=selector=>[...document.querySelectorAll(selector)];
 const add=(parent,tag,text,className)=>{
@@ -66,6 +66,10 @@ select('[data-go]').forEach(button=>button.addEventListener('click',()=>{
 }));
 const fields={};
 for(const [key,labelText] of Object.entries(FIELDS)){
+  if(key===INVOICE_FIELDS[0]){
+    const h=add($('form'),'h4','Invoice details','field-group');
+    add(h,'small','Optional. These fields appear only in the draft invoice.');
+  }
   const label=add($('form'),'label',undefined,'field');
   add(label,'span',labelText);
   const input=add(label,['studio','client','project','contact'].includes(key)?'input':'textarea');
@@ -125,11 +129,28 @@ $('copy-doc').addEventListener('click',async()=>{
   }
 });
 $('print-portal').addEventListener('click',()=>window.print());
+$('print-doc').addEventListener('click',()=>{
+  const sheet=$('print-sheet'), text=documentText(currentDoc,state);
+  sheet.replaceChildren();
+  for(const block of text.trim().split('\n\n')){
+    if(block.startsWith('## ')) {
+      const [heading,...rest]=block.slice(3).split('\n');
+      add(sheet,'h2',heading);
+      if(rest.length)add(sheet,'p',rest.join('\n'));
+    } else if(block.startsWith('# ')) add(sheet,'h1',block.slice(2));
+    else add(sheet,'p',block.replace(/^\*\*(.*?)\*\*$/s,'$1'));
+  }
+  sheet.hidden=false;
+  document.body.classList.add('print-document');
+  try { window.print(); } finally {
+    document.body.classList.remove('print-document');sheet.hidden=true;
+  }
+});
 select('[data-action]').forEach(button=>button.addEventListener('click',()=>{
   if(button.dataset.action==='kit')download(exportKit(state),slug()+'-onboarding-kit.md','text/markdown;charset=utf-8');
   else docDownload('portal');
 }));
-$('settings').addEventListener('click',()=>$('data-dialog').showModal());
+$('settings').addEventListener('click',()=>{$('import-error').hidden=true;$('data-dialog').showModal();});
 $('backup').addEventListener('click',()=>download(JSON.stringify(state,null,2)+'\n',slug()+'-onboardkit.json','application/json'));
 const confirmation=$('confirm-dialog');
 function confirmReplace(next,message){
@@ -151,11 +172,12 @@ $('load-import').addEventListener('click',async()=>{
   const button=$('load-import'), file=$('import-file').files[0];
   if(!file)return;
   button.disabled=true;
+  $('import-error').hidden=true;
   try{
     if(file.size>MAX_BACKUP)throw new Error('The backup must be 64 KB or less.');
     const next=parseBackup(await file.text());
     if($('data-dialog').open)confirmReplace(next,'Backup restored.');
-  }catch(error){button.textContent=error.message;setTimeout(()=>{button.textContent='Replace with chosen backup';},3000);}
+  }catch(error){$('import-error').hidden=false;$('import-error').textContent=error.message;}
   finally{button.disabled=!$('import-file').files.length;}
 });
 function theme(next){
