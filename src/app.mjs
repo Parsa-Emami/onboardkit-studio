@@ -1,4 +1,4 @@
-import {DOCS,FIELDS,TASKS,INVOICE_FIELDS,KEY,MAX_BACKUP,empty,sample,parseBackup,progress,documentText,exportKit,filename} from './model.mjs';
+import {DOCS,FIELDS,TASKS,INVOICE_FIELDS,KEY,MAX_BACKUP,empty,sample,parseBackup,progress,documentText,exportKit,filename} from './model.mjs?v=1.0.0';
 const $=id=>document.getElementById(id);
 const select=selector=>[...document.querySelectorAll(selector)];
 const add=(parent,tag,text,className)=>{
