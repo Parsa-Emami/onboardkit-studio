@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>OnboardKit Studio — Client operations</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./styles.css?v=2.0.0">
-<script type="module" src="./src/app.mjs?v=2.0.0"></script>
+<link rel="stylesheet" href="./styles.css?v=2.1.0">
+<script type="module" src="./src/app.mjs?v=2.1.0"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to workspace</a>
@@ -35,6 +35,7 @@
 <button data-view="overview" aria-current="page"><span aria-hidden="true">◈</span> Overview</button>
 <button data-view="project"><span aria-hidden="true">⌘</span> Project</button>
 <button data-view="documents"><span aria-hidden="true">▤</span> Documents</button>
+<button data-view="operations"><span aria-hidden="true">☷</span> Operations</button>
 <button data-view="updates"><span aria-hidden="true">→</span> Client updates</button>
 </nav>
 <p class="warning" id="warning" role="alert" hidden></p>
@@ -52,6 +53,14 @@
 <p class="muted">Private studio notes never appear in document exports or encrypted updates.</p>
 </div></section>
 <section id="view-documents" class="view" hidden aria-labelledby="docs-title"><div class="section-heading"><div><p class="overline">DOCUMENT WORKBENCH</p><h2 id="docs-title">The paper trail</h2></div><button class="quiet" id="all-docs">Export all ↓</button></div><div class="library-controls"><label class="field"><span class="sr">Search documents</span><input type="search" id="search-doc" placeholder="Search the library…"></label><label class="field"><span class="sr">Document category</span><select id="doc-filter"><option value="all">All documents</option><option value="client">Client-facing</option><option value="internal">Preparation drafts</option></select></label></div><div class="documents" id="documents"></div></section>
+<section id="view-operations" class="view" hidden aria-labelledby="operations-title">
+<div class="section-heading"><div><p class="overline">WORKSPACE OPERATIONS</p><h2 id="operations-title">Manage every detail</h2></div><span class="flag">Private local records</span></div>
+<p class="muted">Create, search, edit and remove structured records for this workspace. Records are separate from template drafts and are not automatically included in client updates.</p>
+<div id="operations"></div>
+<article class="card padded response-panel"><p class="overline">CLIENT RESPONSE</p><h3>Bring feedback into the workspace</h3><p class="muted">Open the encrypted response from a recorded update. Review the content and confirm the sender before importing. No automatic sync or sender authentication.</p>
+<form id="response-form"><div class="record-fields"><label class="field"><span>Response file</span><input id="response-file" type="file" accept=".okit-response,application/json" required></label><label class="field"><span>Response unlock key</span><input id="response-key" type="password" autocomplete="off" minlength="43" maxlength="64" required></label></div><button id="import-response" type="submit" class="quiet">Review response</button></form>
+<div id="response-preview" class="response-preview"></div><p id="response-message" role="status" class="muted"></p></article>
+</section>
 <section id="view-updates" class="view" hidden aria-labelledby="updates-title"><div class="section-heading"><div><p class="overline">CLIENT COMMUNICATION</p><h2 id="updates-title">Update room</h2></div><a class="quiet" href="./client.html" target="_blank" rel="noopener">Open reader →</a></div>
 <div class="update-grid"><article class="card padded"><p class="overline">01 / COMPOSE</p><h3>What changed?</h3><p class="muted">Write the update your client should see. Project phase and the next step come from the selected workspace.</p><label class="field"><span>Message for the client</span><textarea id="update-note" rows="5" maxlength="1100" placeholder="What changed, what’s next, and when you need a decision…"></textarea></label><button class="primary" id="preview-update">Review client view →</button></article>
 <article class="card padded handoff"><p class="overline">02 / SHARE</p><h3>A private handoff, not a public post.</h3><ol><li>Review exactly what the client will see.</li><li>Download an encrypted update and attach it to your message.</li><li>Send its unlock key separately. The client opens the file at the same reader address each time.</li></ol><p class="muted">No automatic email, sync, read receipts or revocation of files already shared.</p></article></div>

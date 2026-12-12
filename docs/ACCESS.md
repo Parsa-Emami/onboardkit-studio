@@ -3,7 +3,7 @@
 | Route | Purpose | Current access |
 | --- | --- | --- |
 | [Studio](https://parsa-emami.github.io/onboardkit-studio/) | Create and edit workspaces and prepare updates | Public application shell; workspaces are stored in the browser profile. |
-| [Client reader](https://parsa-emami.github.io/onboardkit-studio/client.html) | Open an encrypted `.okit` handoff | Public reader; the recipient needs the attachment and its matching unlock key. |
+| [Client reader](https://parsa-emami.github.io/onboardkit-studio/client.html) | Open an encrypted `.okit` handoff and draft a response | Public reader; the recipient needs the attachment and its matching unlock key. |
 
 Do not share full Studio backups with clients. They are unencrypted and include all customer data. Do not ask clients for a Studio password: they only need the key for their own update.
 
@@ -20,3 +20,7 @@ To keep the client reader public while requiring owner credentials, put a separa
 5. Browser storage is scoped to origin. If moving an existing Studio to the private host, export its backup from the old origin, import it after sign-in on the new origin, and verify all workspaces before deleting old local data.
 
 A server-side directory password restricts who can load the private copy. It does not sync, encrypt or migrate the browser's local workspace database. If the true requirement is synchronized private data across browsers, use a separate authenticated service instead.
+
+## Returning feedback
+
+The client may draft feedback in the reader, download a separately encrypted response, and send its unlock key separately. The owner imports it into the selected matching workspace after review. This is not a shared account, a live database, a signed approval or a verified sender identity. Closing/reloading the reader discards drafts. Never store credentials in these records.

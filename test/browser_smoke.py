@@ -53,6 +53,17 @@ with sync_playwright() as p:
     goto_view("Overview")
     page.get_by_role("checkbox", name="Confirm the brief").check()
     expect(page.get_by_text("1 of 6 steps")).to_be_visible()
+    goto_view("Operations")
+    page.get_by_role("button", name="New record +", exact=True).click()
+    page.get_by_label("Type", exact=True).select_option("task")
+    page.get_by_label("Title", exact=True).fill("Review draft")
+    page.get_by_label("Details", exact=True).fill("OWNER-ONLY-RECORD")
+    page.get_by_role("button", name="Save record", exact=True).click()
+    expect(page.get_by_role("heading", name="Review draft")).to_be_visible()
+    page.get_by_role("button", name="Edit Review draft").click()
+    page.get_by_label("Title", exact=True).fill("Review revised draft")
+    page.get_by_role("button", name="Save record", exact=True).click()
+    expect(page.get_by_role("heading", name="Review revised draft")).to_be_visible()
     goto_view("Client updates")
     page.get_by_label("Message for the client").fill("Ready for review. <b>Not executable.</b>")
 
@@ -99,6 +110,28 @@ with sync_playwright() as p:
     expect(reader.locator("#reader-content b")).to_have_count(0)
     assert reader.evaluate("localStorage.length") == 0
     assert reader.evaluate("sessionStorage.length") == 0
+    expect(reader.get_by_text("OWNER-ONLY-RECORD")).to_have_count(0)
+    reader.get_by_role("button", name="New feedback item +", exact=True).click()
+    reader.get_by_label("Title", exact=True).fill("Clarify schedule")
+    reader.get_by_label("Details", exact=True).fill("Could we review on Monday?")
+    reader.get_by_role("button", name="Save record", exact=True).click()
+    reader.get_by_role("button", name="Edit Clarify schedule").click()
+    reader.get_by_label("Title", exact=True).fill("Clarify launch schedule")
+    reader.get_by_role("button", name="Save record", exact=True).click()
+    reader.get_by_role("button", name="New feedback item +", exact=True).click()
+    reader.get_by_label("Title", exact=True).fill("Discard this draft")
+    reader.get_by_role("button", name="Save record", exact=True).click()
+    reader.once("dialog", lambda dialog: dialog.accept())
+    reader.get_by_role("button", name="Delete Discard this draft").click()
+    expect(reader.get_by_role("heading", name="Discard this draft")).to_have_count(0)
+    with reader.expect_download() as d:
+        reader.get_by_role("button", name="Download encrypted response").click()
+    response_key = reader.get_by_label("Response unlock key · send separately").input_value()
+    response_packet = Path(d.value.path()).read_bytes()
+    assert len(response_key) == 43 and response_key.encode() not in response_packet
+    assert b"Clarify launch schedule" not in response_packet
+    assert reader.evaluate("localStorage.length") == 0
+    reader.once("dialog", lambda dialog: dialog.accept())
     reader.get_by_role("button", name="Close update").click()
     expect(reader.get_by_label("Unlock key")).to_have_value("")
     expect(reader.get_by_role("heading", name="Atlas portal")).to_have_count(0)
@@ -106,8 +139,21 @@ with sync_playwright() as p:
     page.get_by_role("searchbox", name="Find a workspace").fill("atlas")
     expect(page.locator("#client-list button").filter(has_text="Birch House")).to_have_count(0)
     page.locator("#client-list button").filter(has_text="Atlas Studio").click()
+    goto_view("Operations")
+    expect(page.get_by_role("heading", name="Review revised draft")).to_be_visible()
+    page.get_by_label("Response file").set_input_files({"name":"response.okit-response","mimeType":"application/json","buffer":response_packet})
+    page.get_by_label("Response unlock key", exact=True).fill(response_key)
+    page.get_by_role("button", name="Review response").click()
+    page.get_by_role("button", name="Import 1 new feedback item(s)").click()
+    expect(page.get_by_role("heading", name="Clarify launch schedule")).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="Delete Review revised draft").click()
+    expect(page.get_by_role("heading", name="Review revised draft")).to_have_count(0)
     page.reload()
     expect(page.get_by_role("heading", name="Atlas portal")).to_be_visible()
+    goto_view("Operations")
+    expect(page.get_by_role("heading", name="Clarify launch schedule")).to_be_visible()
+    expect(page.get_by_role("heading", name="Review revised draft")).to_have_count(0)
     goto_view("Client updates")
     expect(page.get_by_role("button", name="Undo sent for update 1")).to_be_visible()
     goto_view("Documents")
@@ -133,7 +179,7 @@ with sync_playwright() as p:
     expect(page.locator("html")).to_have_attribute("data-theme","light")
     for width in [320, 390, 768, 1440]:
         page.set_viewport_size({"width":width,"height":960})
-        for view in ["Overview", "Project", "Documents", "Client updates"]:
+        for view in ["Overview", "Project", "Documents", "Operations", "Client updates"]:
             goto_view(view)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,view)
         if width == 390 and os.environ.get("DESIGN_SCREENSHOT_DIR"):
@@ -142,4 +188,4 @@ with sync_playwright() as p:
 
     assert not errors, errors
     assert not unexpected, unexpected
-    print("Browser passed: multi-client isolation, restore, revision tracking, encrypted recipient handoff, wrong-key rejection, no reader persistence, no outbound requests, and four layout widths.")
+    print("Browser passed: multi-client isolation, restore, revision tracking, encrypted recipient handoff, wrong-key rejection, no reader persistence, no outbound requests, owner and client CRUD, encrypted response import, and four layout widths.")

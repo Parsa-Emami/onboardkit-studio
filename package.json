@@ -1,8 +1,12 @@
 {
   "name": "onboardkit-studio",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
-  "scripts": {"test": "node --check src/app.mjs && node --check src/reader.mjs && node --test"}
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --check src/app.mjs && node --check src/reader.mjs && node --check src/record-ui.mjs && node --test"
+  }
 }

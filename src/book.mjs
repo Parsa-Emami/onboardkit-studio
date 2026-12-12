@@ -1,4 +1,5 @@
 import {empty,sample,parseBackup} from './model.mjs';
+import {normalizeRecords} from './records.mjs';
 export const BOOK_KEY='onboardkit:studio:v3';
 export const LIMIT=60, MAX_BOOK=8_000_000;
 export const PHASES=Object.freeze({planning:'Planning',working:'In progress',review:'In review',delivered:'Delivered'});
@@ -10,19 +11,19 @@ const id=value=>typeof value==='string'&&/^[0-9a-f-]{36}$/.test(value);
 const str=(value,max=1100)=>typeof value==='string'&&value.length<=max;
 const fail=()=>{throw new Error('This workspace backup is invalid or unsupported.');};
 export function entry(workspace=empty(),at=new Date().toISOString(),uuid=crypto.randomUUID()){
-  return {id:uuid,workspace,phase:'planning',note:'',history:[],updated:at,demo:false};
+  return {id:uuid,workspace,phase:'planning',note:'',history:[],records:[],updated:at,demo:false};
 }
 export function fresh(legacy=null){
   const item=entry(legacy||sample());
   if(!legacy){item.demo=true;item.phase='working';item.note='Scope confirmed. Next up: reviewing the design direction and collecting the final menu.';}
-  return {version:3,active:item.id,clients:[item]};
+  return {version:4,active:item.id,clients:[item]};
 }
 export function parseBook(input){
   if(typeof input!=='string'||new TextEncoder().encode(input).length>MAX_BOOK)throw new Error('Choose a workspace backup under 8 MB.');
   let raw;try{raw=JSON.parse(input);}catch{fail();}
   if(!obj(raw))fail();
   if(raw.version===1||raw.version===2)return fresh(parseBackup(input));
-  if(raw.version!==3||!Array.isArray(raw.clients)||raw.clients.length>LIMIT)fail();
+  if(![3,4].includes(raw.version)||!Array.isArray(raw.clients)||raw.clients.length>LIMIT)fail();
   const seen=new Set();
   const clients=raw.clients.map(c=>{
     if(!obj(c)||!id(c.id)||seen.has(c.id)||!str(c.phase,32)||!own(PHASES,c.phase)||!str(c.note)||!date(c.updated)||typeof c.demo!=='boolean'||!Array.isArray(c.history)||c.history.length>100)fail();
@@ -33,10 +34,10 @@ export function parseBook(input){
       previous=h.rev;
       return {rev:h.rev,at:h.at,sent:h.sent,note:h.note};
     });
-    return {id:c.id,workspace:parseBackup(JSON.stringify(c.workspace)),phase:c.phase,note:c.note,history,updated:c.updated,demo:c.demo};
+    return {id:c.id,workspace:parseBackup(JSON.stringify(c.workspace)),phase:c.phase,note:c.note,history,records:raw.version===3?[]:normalizeRecords(c.records),updated:c.updated,demo:c.demo};
   });
   if(!clients.length&&raw.active!==null||clients.length&&!seen.has(raw.active))fail();
-  return {version:3,active:raw.active,clients};
+  return {version:4,active:raw.active,clients};
 }
 export function matchClients(clients,query){
   const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
