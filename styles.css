@@ -14,3 +14,34 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
 @media print{body{background:#fff;color:#111}.bar,.reader-hero,#reader-form-area,.footer,.dialog-actions,#toast,.skip{display:none!important}.reader-wrap{width:100%;margin:0}.card,.snapshot-note,pre{color:#111;background:#fff;border-color:#bbb}.snapshot-note p,.overline,.muted{color:#333}body.printing>:not(#print-sheet){display:none!important}body.printing #print-sheet:not([hidden]){display:block}.snapshot-note{break-inside:avoid}pre{padding:0}}
 
 .theme-glyph{border:1.5px solid currentColor;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px var(--panel),0 0 0 4px currentColor}:root[data-theme=light] .theme-glyph{width:15px;height:15px;border:0;box-shadow:inset 4px -1px currentColor;transform:rotate(-25deg)}
+
+/* Operations workbench — shared, responsive studio/client record layout. */
+.record-controls,.record-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+.record-controls{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;margin:20px 0 10px}
+.record-controls .field,.record-fields .field{min-width:0;margin:0}
+.record-controls input,.record-controls select,.record-fields input,.record-fields select,.record-fields textarea{width:100%;min-width:0}
+.record-summary{margin:8px 0 16px}
+.record-editor{margin:16px 0}
+.record-editor h3{margin-bottom:14px}
+.record-editor>.field{margin-bottom:14px}
+.record-wide{grid-column:1/-1}
+.record-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.record-card{min-width:0;padding:20px;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.record-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.record-card h3,.record-value p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.record-value small{display:block;opacity:.72;margin-bottom:4px}
+.record-card .dialog-actions{margin-top:auto;flex-wrap:wrap}
+.response-panel{margin-top:22px;overflow-wrap:anywhere}
+.response-panel form{display:grid;gap:14px}
+.response-panel form button{justify-self:start}
+.response-preview:empty{display:none}
+.response-preview{padding:16px;border:1px solid currentColor;border-radius:12px;margin-top:14px;display:grid;gap:8px}
+.response-preview p{white-space:pre-wrap;margin:0}
+.response-preview button{justify-self:start}
+#response-ready input{width:100%;min-width:0}
+@media(max-width:680px){.record-controls,.record-fields,.record-list{grid-template-columns:minmax(0,1fr)}.record-controls button{justify-self:start}.record-card{padding:16px}}
+@media print{#client-feedback{display:none!important}}
+
+#client-feedback .record-editor .record-fields{width:100%}
+#client-feedback .record-controls{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:680px){#client-feedback .record-controls{grid-template-columns:minmax(0,1fr)}}

@@ -2,6 +2,8 @@ import {DOCS,FIELDS,TASKS,KEY,INVOICE_FIELDS,parseBackup,progress,documentText,e
 import {BOOK_KEY,LIMIT,MAX_BOOK,PHASES,entry,fresh,parseBook,matchClients,snapshot,recordExport,toggleSent} from './book.mjs';
 import {seal} from './handoff.mjs';
 import {$,add,stamp,renderSnapshot} from './dom.mjs';
+import {mountRecords} from './record-ui.mjs';
+import {unsealResponse,importResponse,RESPONSE_LIMIT} from './response.mjs';
 
 let book, baseline=null, blocked=false, view='overview', currentDoc='', pendingShare=null, confirmTask=null, toastTimer;
 let persistenceProblem='';
@@ -45,6 +47,54 @@ window.addEventListener('storage',event=>{
   if((event.key===BOOK_KEY||event.key===null)&&event.newValue!==baseline)warn('Another tab changed this studio. Reload before saving, or export this session first.');
 });
 function touch(c){c.updated=new Date().toISOString();c.demo=false;save();}
+function persistRecords(c,rows){
+  if(selected()?.id!==c.id)throw new Error('The selected workspace changed.');
+  const previous={records:c.records,updated:c.updated,demo:c.demo};
+  Object.assign(c,{records:rows,updated:new Date().toISOString(),demo:false});
+  if(!save()){Object.assign(c,previous);throw new Error('Records were not saved. Resolve the storage warning and retry.');}
+  refresh();
+}
+const operations=mountRecords($('operations'),{
+  getRows:()=>selected()?.records??[],
+  setRows:rows=>{const c=selected();if(!c)throw new Error('Select a workspace first.');persistRecords(c,rows);}
+});
+function clearResponse(){
+  $('response-form').reset();$('response-preview').replaceChildren();$('response-message').textContent='';
+}
+for(const id of ['response-file','response-key'])$(id).addEventListener('input',()=>{
+  $('response-preview').replaceChildren();$('response-message').textContent='';
+});
+$('response-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const c=selected(),file=$('response-file').files[0],key=$('response-key').value,button=$('import-response');
+  if(!c||!file)return;
+  button.disabled=true;$('response-message').textContent='';$('response-preview').replaceChildren();
+  try{
+    if(file.size>RESPONSE_LIMIT)throw new Error('Choose a response under 256 KB.');
+    const response=await unsealResponse(await file.text(),key);
+    if(selected()!==c||$('response-file').files[0]!==file)return;
+    $('response-key').value='';
+    const next=importResponse(c,response);
+    const count=next.length-c.records.length;
+    if(!count){clearResponse();$('response-message').textContent='This response is already in the selected workspace.';return;}
+    const preview=$('response-preview');
+    add(preview,'h4','Review response · update '+response.revision);
+    add(preview,'p','Sender identity is not verified. Confirm the sender through your usual trusted channel.','muted');
+    for(const row of response.records){
+      add(preview,'strong',row.values.title).dir='auto';add(preview,'p',row.values.detail).dir='auto';
+    }
+    const approve=add(preview,'button','Import '+count+' new feedback item(s)','primary');approve.type='button';
+    approve.addEventListener('click',()=>{
+      try{
+        if(selected()!==c||!preview.contains(approve))return;
+        persistRecords(c,importResponse(c,response));operations.refresh();clearResponse();
+        $('response-message').textContent='Feedback imported into this workspace.';
+      }catch(e){$('response-message').textContent=e.message;}
+    });
+  }catch(e){if(selected()===c)$('response-message').textContent=e.message;}
+  finally{button.disabled=false;}
+});
+window.addEventListener('pagehide',clearResponse);
 function setView(next,focus=false){
   view=next;
   for(const option of nav){
@@ -120,7 +170,7 @@ function renderChecklist(){
   }
 }
 function render(){
-  const c=selected();renderClients();$('empty').hidden=!!c;$('work').hidden=!c;$('delete-client').disabled=!c;
+  const c=selected();renderClients();operations.refresh();clearResponse();$('empty').hidden=!!c;$('work').hidden=!c;$('delete-client').disabled=!c;
   if(!c)return;
   for(const [key,input] of Object.entries(forms))input.value=c.workspace.fields[key];
   $('phase').value=c.phase;$('update-note').value=c.note;
@@ -216,11 +266,13 @@ $('prepare-share').addEventListener('click',async()=>{
   try{
     const result=await seal(current.update);
     if(pendingShare!==current||!$('share-dialog').open||selected()?.id!==current.id)return;
-    recordExport(c,current.update);
+    const previous={history:c.history,updated:c.updated,demo:c.demo};
+    recordExport(c,current.update);c.updated=new Date().toISOString();c.demo=false;
+    if(!save()){Object.assign(c,previous);throw new Error('Update history was not saved. Resolve the storage warning before sharing.');}
     // The file name is intentionally generic: even the attachment name is public to intermediaries.
     download(result.file,'onboardkit-update-'+current.update.revision+'.okit','application/json');
     $('share-key').value=result.key;$('share-ready').hidden=false;
-    touch(c);refresh();renderHistory();
+    refresh();renderHistory();
     $('share-key').focus();
   }catch(error){
     if(pendingShare===current){$('share-error').textContent=error.message;$('share-error').hidden=false;button.disabled=false;}

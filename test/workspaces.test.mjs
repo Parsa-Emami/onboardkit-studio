@@ -25,7 +25,7 @@ test('legacy single workspace migrates including notes and checklist',()=>{
 });
 test('an empty directory round-trips with a null active workspace',()=>{
   const e={version:3,active:null,clients:[]};
-  assert.deepEqual(parseBook(JSON.stringify(e)),e);
+  assert.deepEqual(parseBook(JSON.stringify(e)),{...e,version:4});
 });
 test('duplicate workspace IDs and dangling selections are rejected',()=>{
   const b=fresh();b.clients.push(structuredClone(b.clients[0]));
