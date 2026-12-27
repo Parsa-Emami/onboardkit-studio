@@ -83,18 +83,20 @@ test('export filenames remove path separators and handle non-Latin names',()=>{
   assert.ok(filename('a'.repeat(200)).length<=50);
 });
 test('Pages entry is rooted in its repository subdirectory and assets exist',async()=>{
+  const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
-  for(const part of ['./styles.css','./src/app.mjs','./icon.svg']){
-    assert.ok(html.includes(part)); await readFile(new URL('../'+part,import.meta.url));
+  const reader=await readFile(new URL('../client.html',import.meta.url),'utf8');
+  for(const [page,entry] of [[html,'app'],[reader,'reader']]){
+    assert.match(page,/connect-src 'none'/);
+    for(const [attr,path] of [['href','./icon.svg'],['href','./styles.css'],['src','./src/'+entry+'.mjs']]){
+      const asset=path.endsWith('.svg')?path:path+'?v='+version;
+      assert.ok(page.includes(attr+'="'+asset+'"'),entry+' must reference '+asset);
+      await readFile(new URL('../'+path,import.meta.url));
+    }
   }
   await readFile(new URL('../.nojekyll',import.meta.url));
-  assert.match(html,/connect-src 'none'/);
-  for(const name of ['overview','project','documents','updates']){
+  for(const name of ['overview','project','documents','operations','updates']){
     assert.ok(html.includes('data-view="'+name+'"'));
     assert.ok(html.includes('id="view-'+name+'"'));
   }
-  const reader=await readFile(new URL('../client.html',import.meta.url),'utf8');
-  assert.match(reader,/\.\/src\/reader\.mjs\?v=2\.0\.0/);
-  assert.match(reader,/connect-src 'none'/);
-  await readFile(new URL('../src/reader.mjs',import.meta.url));
 });

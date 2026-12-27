@@ -55,7 +55,7 @@ with sync_playwright() as p:
     expect(page.get_by_text("1 of 6 steps")).to_be_visible()
     goto_view("Operations")
     page.get_by_role("button", name="New record +", exact=True).click()
-    page.get_by_label("Type", exact=True).select_option("task")
+    page.get_by_role("combobox", name="Type", exact=True).select_option("task")
     page.get_by_label("Title", exact=True).fill("Review draft")
     page.get_by_label("Details", exact=True).fill("OWNER-ONLY-RECORD")
     page.get_by_role("button", name="Save record", exact=True).click()
@@ -99,10 +99,11 @@ with sync_playwright() as p:
 
     reader.goto(urljoin(base, "client.html"))
     reader.get_by_label("Encrypted update file").set_input_files({"name":"atlas.okit","mimeType":"application/json","buffer":packet_a})
-    reader.get_by_label("Unlock key").fill(key_b)
+    update_key = reader.get_by_label("Unlock key", exact=True)
+    update_key.fill(key_b)
     reader.get_by_role("button", name="Open update").click()
     expect(reader.get_by_role("alert")).to_contain_text("Could not open this update")
-    reader.get_by_label("Unlock key").fill(key_a)
+    update_key.fill(key_a)
     reader.get_by_role("button", name="Open update").click()
     expect(reader.get_by_role("heading", name="Atlas portal")).to_be_visible()
     expect(reader.get_by_text("Review the wireframes.")).to_be_visible()
@@ -133,7 +134,7 @@ with sync_playwright() as p:
     assert reader.evaluate("localStorage.length") == 0
     reader.once("dialog", lambda dialog: dialog.accept())
     reader.get_by_role("button", name="Close update").click()
-    expect(reader.get_by_label("Unlock key")).to_have_value("")
+    expect(update_key).to_have_value("")
     expect(reader.get_by_role("heading", name="Atlas portal")).to_have_count(0)
 
     page.get_by_role("searchbox", name="Find a workspace").fill("atlas")
